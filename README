@@ -385,6 +385,7 @@ The options are valid for all operating systems unless noted in the option
 description:
 
 dosbox [name] [-exit] [-dbat] [-savedir path] [-c command] [-fullscreen] [-userconf]
+       [-autosave] [-autoload] [-autoslot saveslotnumber]
        [-conf congfigfilelocation] [-lang languagefilelocation]
        [-machine machine type] [-noconsole] [-startmapper] [-noautoexec]
        [-securemode] [-scaler scaler | -forcescaler scaler] [-version]
@@ -410,6 +411,16 @@ dosbox -erasemapper
 
   -savedir path
         Start DOSBox using specific directory for save slots to read/write.
+
+  -autosave
+        Automatically save state on exit
+
+  -autoload
+        Automatically load state on program start
+
+  -autoslot saveslotnumber
+        Use Savestate Slot specified in "saveslotnumber" (from 1÷10) 
+        to use for autosave and autoload (default=active slot)
 
   -c command
         Runs the specified command before running "name". Multiple commands
