@@ -1381,11 +1381,14 @@ void GetSaveSlot(int slot) {
 enum OSDMode {
 	OSD_NONE = 0,
 	OSD_STATS,
-	OSD_HELP
+	OSD_HELP,
+	OSD_STATUS
 };
 
 OSDMode osd_mode = OSD_NONE;
+OSDMode prev_osd_mode = OSD_NONE;
 bool osd_last = false;
+static const char* osd_status_text = NULL;
 
 static const char* osd_help_text =
 #ifdef MIYOO
@@ -1451,6 +1454,35 @@ void ActiveHelp(bool pressed) {
 	ToggleOSD(OSD_HELP);
 }
 
+void OSD_SetStatus(const char* msg) {
+	if (!sdl.surface || !sdl.active)
+		return;
+	if (msg) {
+		prev_osd_mode = osd_mode;
+		if (osd_mode == OSD_HELP) osd_last = true;
+		osd_status_text = msg;
+		osd_mode = OSD_STATUS;
+	} else {
+		osd_last = true;
+		osd_status_text = NULL;
+		osd_mode = prev_osd_mode;
+	}
+	GFX_ForceUpdate();
+}
+
+static void OSD_DrawLine(const char* text) {
+	uint16_t screen_w = sdl.surface->w;
+	uint16_t screen_h = sdl.surface->h;
+	SDL_Rect bg;
+	bg.x = 0;
+	bg.y = screen_h - 16;
+	bg.w = screen_w;
+	bg.h = 16;
+
+	SDL_FillRect(sdl.surface, &bg, SDL_MapRGB(sdl.surface->format, 0, 0, 0));
+	stringRGBA(sdl.surface, 8, (screen_h - 12), text, 255, 255, 255, 255);
+}
+
 void OSD_Draw() {
 	uint16_t screen_w = sdl.surface->w;
 	uint16_t screen_h = sdl.surface->h;
@@ -1458,14 +1490,10 @@ void OSD_Draw() {
 
 	if (osd_mode == OSD_STATS) {
 		char osd_text[256];
-		bg.x = 0;
-		bg.y = screen_h - 16;
-		bg.w = screen_w;
-		bg.h = 16;
-
 		snprintf(osd_text, sizeof(osd_text), "CPUspeed=%d|Frameskip=%d|SaveSlot=%i", CPU_CycleMax, render.frameskip.max, save_slot);
-		SDL_FillRect(sdl.surface, &bg, SDL_MapRGB(sdl.surface->format, 0, 0, 0));
-		stringRGBA(sdl.surface, 8, (screen_h - 12), osd_text, 255, 255, 255, 255);
+		OSD_DrawLine(osd_text);
+	} else if (osd_mode == OSD_STATUS && osd_status_text) {
+		OSD_DrawLine(osd_status_text);
 	} else if (osd_mode == OSD_HELP) {
 		bg.x = 0;
 		bg.y = 0;

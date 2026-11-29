@@ -412,6 +412,9 @@ void SetGameState(int value) {
 void SaveGameState(bool pressed) {
     if (!pressed) return;
 
+#ifdef DINGUX
+    OSD_SetStatus("Saving state");
+#endif
     try
     {
         SaveState::instance().save(currentSlot);
@@ -421,11 +424,17 @@ void SaveGameState(bool pressed) {
     {
         notifyError(err);
     }
+#ifdef DINGUX
+    OSD_SetStatus(NULL);
+#endif
 }
 
 void LoadGameState(bool pressed) {
     if (!pressed) return;
 
+#ifdef DINGUX
+    OSD_SetStatus("Loading state");
+#endif
 //    if (SaveState::instance().isEmpty(currentSlot))
 //    {
 //        LOG_MSG("[%s]: State %d is empty!", getTime().c_str(), currentSlot + 1);
@@ -440,6 +449,9 @@ void LoadGameState(bool pressed) {
     {
         notifyError(err);
     }
+#ifdef DINGUX
+    OSD_SetStatus(NULL);
+#endif
 }
 
 void NextSaveSlot(bool pressed) {
