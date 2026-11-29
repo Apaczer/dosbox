@@ -1379,10 +1379,14 @@ void GetSaveSlot(int slot) {
 }
 
 #ifdef DINGUX
-bool osd_active=false;
+enum OSDMode {
+	OSD_NONE = 0,
+	OSD_STATS,
+	OSD_HELP
+};
+
+OSDMode osd_mode = OSD_NONE;
 bool osd_last = false;
-bool osd_help_active = false;
-bool osd_help_last = false;
 
 static const char* osd_help_text =
 #ifdef MIYOO
@@ -1425,79 +1429,74 @@ static const char* osd_help_text =
 
 void GFX_ForceUpdate(void);
 
+static void ToggleOSD(OSDMode target) {
+	if (osd_mode == target) {
+		osd_mode = OSD_NONE;
+		osd_last = true;
+	} else {
+		if (osd_mode != OSD_NONE) osd_last = true;
+		osd_mode = target;
+	}
+	GFX_ForceUpdate();
+}
+
 void ActiveOSD(bool pressed) {
 	if (!pressed)
 		return;
-	osd_active ^= 1;
-	if(!osd_active) osd_last = true;
-	GFX_ForceUpdate();
+	ToggleOSD(OSD_STATS);
 }
 
 void ActiveHelp(bool pressed) {
 	if (!pressed)
 		return;
-	osd_help_active ^= 1;
-	if(!osd_help_active) osd_help_last = true;
-	GFX_ForceUpdate();
+	ToggleOSD(OSD_HELP);
 }
 
-void OSD_DrawStats() {
-	uint16_t screen_w = sdl.surface->w;
-	uint16_t screen_h = sdl.surface->h;
-	char osd_text[256];
-	SDL_Rect bg;
-    bg.x = 0;
-    bg.y = screen_h - 16;
-    bg.w = screen_w;
-    bg.h = 16;
-	
-	snprintf(osd_text, sizeof(osd_text), "CPUspeed=%d|Frameskip=%d|SaveSlot=%i", CPU_CycleMax, render.frameskip.max, save_slot);
-	SDL_FillRect(sdl.surface, &bg, SDL_MapRGB(sdl.surface->format, 0, 0, 0));
-	stringRGBA(sdl.surface, 8, (screen_h - 12), osd_text, 255, 255, 255, 255);
-}
-
-void OSD_DrawHelp() {
+void OSD_Draw() {
 	uint16_t screen_w = sdl.surface->w;
 	uint16_t screen_h = sdl.surface->h;
 	SDL_Rect bg;
-	bg.x = 0;
-	bg.y = 0;
-	bg.w = screen_w;
-	bg.h = screen_h;
-	SDL_FillRect(sdl.surface, &bg, SDL_MapRGB(sdl.surface->format, 0, 0, 0));
 
-	int x = 8;
-	int y = 14;
-	const char* ptr = osd_help_text;
-	char line[64];
-	while (*ptr) {
-		const char* next = strchr(ptr, '\n');
-		size_t len = next ? (size_t)(next - ptr) : strlen(ptr);
-		if (len >= sizeof(line)) len = sizeof(line) - 1;
-		strncpy(line, ptr, len);
-		line[len] = '\0';
-		stringRGBA(sdl.surface, x, y, line, 255, 255, 255, 255);
-		y += 12;
-		if (!next) break;
-		ptr = next + 1;
+	if (osd_mode == OSD_STATS) {
+		char osd_text[256];
+		bg.x = 0;
+		bg.y = screen_h - 16;
+		bg.w = screen_w;
+		bg.h = 16;
+
+		snprintf(osd_text, sizeof(osd_text), "CPUspeed=%d|Frameskip=%d|SaveSlot=%i", CPU_CycleMax, render.frameskip.max, save_slot);
+		SDL_FillRect(sdl.surface, &bg, SDL_MapRGB(sdl.surface->format, 0, 0, 0));
+		stringRGBA(sdl.surface, 8, (screen_h - 12), osd_text, 255, 255, 255, 255);
+	} else if (osd_mode == OSD_HELP) {
+		bg.x = 0;
+		bg.y = 0;
+		bg.w = screen_w;
+		bg.h = screen_h;
+		SDL_FillRect(sdl.surface, &bg, SDL_MapRGB(sdl.surface->format, 0, 0, 0));
+
+		int x = 8;
+		int y = 14;
+		const char* ptr = osd_help_text;
+		char line[64];
+		while (*ptr) {
+			const char* next = strchr(ptr, '\n');
+			size_t len = next ? (size_t)(next - ptr) : strlen(ptr);
+			if (len >= sizeof(line)) len = sizeof(line) - 1;
+			strncpy(line, ptr, len);
+			line[len] = '\0';
+			stringRGBA(sdl.surface, x, y, line, 255, 255, 255, 255);
+			y += 12;
+			if (!next) break;
+			ptr = next + 1;
+		}
 	}
 }
 
 void OSD_CleanSurf()
 {
-	SDL_Rect dest;
-    dest.x = 0;
-    dest.y = sdl.surface->h - 16;
-    dest.w = sdl.surface->w;
-    dest.h = 16;
-
     if(osd_last){
-	    SDL_FillRect(sdl.surface, &dest, 0);
-        osd_last = false;
-    }
-    if(osd_help_last){
 	    SDL_FillRect(sdl.surface, NULL, 0);
-        osd_help_last = false;
+        osd_last = false;
     }
 }
 #endif
@@ -1599,8 +1598,7 @@ void GFX_EndUpdate( const Bit16u *changedLines ) {
 				SDL_UnlockSurface(sdl.surface);
 			}
 #ifdef DINGUX
-			if(osd_active) OSD_DrawStats();
-			if(osd_help_active) OSD_DrawHelp();
+			if(osd_mode) OSD_Draw();
 #endif
 			SDL_Flip(sdl.surface);
 		} else if (changedLines) {
@@ -1654,8 +1652,7 @@ void GFX_EndUpdate( const Bit16u *changedLines ) {
 			SDL_BlitSurface(sdl.blit.buffer, 0, sdl.surface, 0);
 			VKEYB_CleanVkeyboard(sdl.blit.buffer);
 		}
-		if(osd_active) OSD_DrawStats();
-		if(osd_help_active) OSD_DrawHelp();
+		if(osd_mode) OSD_Draw();
 		SDL_Flip(sdl.surface);
 		break;
 #endif
