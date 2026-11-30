@@ -330,6 +330,9 @@ static void DOSBOX_UnlockSpeed( bool pressed ) {
 	static bool autoadjust = false;
 	if (pressed) {
 		LOG_MSG("Fast Forward ON");
+#ifdef DINGUX
+		OSD_SetStatus("Fast Forward");
+#endif
 		ticksLocked = true;
 		if (CPU_CycleAutoAdjust) {
 			autoadjust = true;
@@ -339,6 +342,9 @@ static void DOSBOX_UnlockSpeed( bool pressed ) {
 		}
 	} else {
 		LOG_MSG("Fast Forward OFF");
+#ifdef DINGUX
+		OSD_SetStatus(NULL);
+#endif
 		ticksLocked = false;
 		if (autoadjust) {
 			autoadjust = false;

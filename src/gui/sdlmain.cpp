@@ -1459,14 +1459,16 @@ void OSD_SetStatus(const char* msg) {
 	if (!sdl.surface || !sdl.active)
 		return;
 	if (msg) {
-		prev_osd_mode = osd_mode;
+		if (osd_mode != OSD_STATUS) prev_osd_mode = osd_mode;
 		if (osd_mode == OSD_HELP) osd_last = true;
 		osd_status_text = msg;
 		osd_mode = OSD_STATUS;
 	} else {
-		osd_last = true;
+		if (osd_mode == OSD_STATUS) {
+			osd_last = true;
+			osd_mode = prev_osd_mode;
+		}
 		osd_status_text = NULL;
-		osd_mode = prev_osd_mode;
 	}
 	GFX_ForceUpdate();
 }
