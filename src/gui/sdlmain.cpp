@@ -1389,7 +1389,8 @@ enum OSDMode {
 OSDMode osd_mode = OSD_NONE;
 OSDMode prev_osd_mode = OSD_NONE;
 bool osd_last = false;
-static const char* osd_status_text = NULL;
+static char osd_status_text[256] = {0};
+static int osd_status_countdown = 0;
 
 static const char* osd_help_text =
 #ifdef MIYOO
@@ -1455,20 +1456,22 @@ void ActiveHelp(bool pressed) {
 	ToggleOSD(OSD_HELP);
 }
 
-void OSD_SetStatus(const char* msg) {
+void OSD_SetStatus(const char* msg, bool interval) {
 	if (!sdl.surface || !sdl.active)
 		return;
 	if (msg) {
 		if (osd_mode != OSD_STATUS) prev_osd_mode = osd_mode;
 		if (osd_mode == OSD_HELP) osd_last = true;
-		osd_status_text = msg;
+		safe_strncpy(osd_status_text, msg, sizeof(osd_status_text));
+		osd_status_countdown = interval ? 120 : 0;
 		osd_mode = OSD_STATUS;
 	} else {
 		if (osd_mode == OSD_STATUS) {
 			osd_last = true;
 			osd_mode = prev_osd_mode;
 		}
-		osd_status_text = NULL;
+		osd_status_countdown = 0;
+		osd_status_text[0] = '\0';
 	}
 	GFX_ForceUpdate();
 }
@@ -1495,7 +1498,7 @@ void OSD_Draw() {
 		char osd_text[256];
 		snprintf(osd_text, sizeof(osd_text), "CPUspeed=%d|Frameskip=%d|SaveSlot=%i", CPU_CycleMax, render.frameskip.max, save_slot);
 		OSD_DrawLine(osd_text);
-	} else if (osd_mode == OSD_STATUS && osd_status_text) {
+	} else if (osd_mode == OSD_STATUS && osd_status_text[0]) {
 		OSD_DrawLine(osd_status_text);
 	} else if (osd_mode == OSD_HELP) {
 		bg.x = 0;
@@ -1519,6 +1522,17 @@ void OSD_Draw() {
 			if (!next) break;
 			ptr = next + 1;
 		}
+	}
+}
+
+void OSD_Update()
+{
+	if (osd_mode == OSD_STATUS && osd_status_countdown && --osd_status_countdown == 0) {
+		osd_status_text[0] = '\0';
+		osd_mode = prev_osd_mode;
+		osd_last = true;
+		if (sdl.surface && sdl.active)
+			GFX_ForceUpdate();
 	}
 }
 
