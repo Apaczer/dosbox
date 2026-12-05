@@ -468,6 +468,11 @@ void NextSaveSlot(bool pressed) {
 
     const bool emptySlot = SaveState::instance().isEmpty(currentSlot);
     LOG_MSG("Active save slot: %d %s", currentSlot + 1,  emptySlot ? "[Empty]" : "");
+#ifdef DINGUX
+    char osd_msg[48];
+    snprintf(osd_msg, sizeof(osd_msg), "Active save slot: %d %s", currentSlot + 1,  emptySlot ? "[Empty]" : "");
+    OSD_SetStatus(osd_msg, true);
+#endif
 }
 
 
@@ -479,6 +484,11 @@ void PreviousSaveSlot(bool pressed) {
 
     const bool emptySlot = SaveState::instance().isEmpty(currentSlot);
     LOG_MSG("Active save slot: %d %s", currentSlot + 1, emptySlot ? "[Empty]" : "");
+#ifdef DINGUX
+    char osd_msg[48];
+    snprintf(osd_msg, sizeof(osd_msg), "Active save slot: %d %s", currentSlot + 1, emptySlot ? "[Empty]" : "");
+    OSD_SetStatus(osd_msg, true);
+#endif
 }
 }
 void SetGameState_Run(int value) { SetGameState(value); }

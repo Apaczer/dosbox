@@ -61,10 +61,6 @@ Bitu GFX_GetRGB(Bit8u red,Bit8u green,Bit8u blue);
 Bitu GFX_SetSize(Bitu width,Bitu height,Bitu flags,double scalex,double scaley,GFX_CallBack_t cb);
 void GFX_SetShader(const char* src);
 void GetSaveSlot(int slot);
-#ifdef DINGUX
-void OSD_SetStatus(const char* msg, bool interval = false);
-void OSD_Update(void);
-#endif
 
 void GFX_ResetScreen(void);
 void GFX_Start(void);
