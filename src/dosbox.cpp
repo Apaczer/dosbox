@@ -330,6 +330,9 @@ static void DOSBOX_UnlockSpeed( bool pressed ) {
 	static bool autoadjust = false;
 	if (pressed) {
 		LOG_MSG("Fast Forward ON");
+#ifdef DINGUX
+		OSD_SetStatus("Fast Forward");
+#endif
 		ticksLocked = true;
 		if (CPU_CycleAutoAdjust) {
 			autoadjust = true;
@@ -339,6 +342,9 @@ static void DOSBOX_UnlockSpeed( bool pressed ) {
 		}
 	} else {
 		LOG_MSG("Fast Forward OFF");
+#ifdef DINGUX
+		OSD_SetStatus(NULL);
+#endif
 		ticksLocked = false;
 		if (autoadjust) {
 			autoadjust = false;
@@ -412,6 +418,9 @@ void SetGameState(int value) {
 void SaveGameState(bool pressed) {
     if (!pressed) return;
 
+#ifdef DINGUX
+    OSD_SetStatus("Saving state");
+#endif
     try
     {
         SaveState::instance().save(currentSlot);
@@ -421,11 +430,17 @@ void SaveGameState(bool pressed) {
     {
         notifyError(err);
     }
+#ifdef DINGUX
+    OSD_SetStatus(NULL);
+#endif
 }
 
 void LoadGameState(bool pressed) {
     if (!pressed) return;
 
+#ifdef DINGUX
+    OSD_SetStatus("Loading state");
+#endif
 //    if (SaveState::instance().isEmpty(currentSlot))
 //    {
 //        LOG_MSG("[%s]: State %d is empty!", getTime().c_str(), currentSlot + 1);
@@ -440,6 +455,9 @@ void LoadGameState(bool pressed) {
     {
         notifyError(err);
     }
+#ifdef DINGUX
+    OSD_SetStatus(NULL);
+#endif
 }
 
 void NextSaveSlot(bool pressed) {
@@ -450,6 +468,11 @@ void NextSaveSlot(bool pressed) {
 
     const bool emptySlot = SaveState::instance().isEmpty(currentSlot);
     LOG_MSG("Active save slot: %d %s", currentSlot + 1,  emptySlot ? "[Empty]" : "");
+#ifdef DINGUX
+    char osd_msg[48];
+    snprintf(osd_msg, sizeof(osd_msg), "Active save slot: %d %s", currentSlot + 1,  emptySlot ? "[Empty]" : "");
+    OSD_SetStatus(osd_msg, true);
+#endif
 }
 
 
@@ -461,6 +484,11 @@ void PreviousSaveSlot(bool pressed) {
 
     const bool emptySlot = SaveState::instance().isEmpty(currentSlot);
     LOG_MSG("Active save slot: %d %s", currentSlot + 1, emptySlot ? "[Empty]" : "");
+#ifdef DINGUX
+    char osd_msg[48];
+    snprintf(osd_msg, sizeof(osd_msg), "Active save slot: %d %s", currentSlot + 1, emptySlot ? "[Empty]" : "");
+    OSD_SetStatus(osd_msg, true);
+#endif
 }
 }
 void SetGameState_Run(int value) { SetGameState(value); }

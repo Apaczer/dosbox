@@ -71,5 +71,9 @@ extern bool SDLNetInited;
 #ifndef DOSBOX_LOGGING_H
 #include "logging.h"
 #endif // the logging system.
+#ifdef DINGUX
+void OSD_SetStatus(const char* msg, bool interval = false);
+void OSD_Update(void);
+#endif
 
 #endif /* DOSBOX_DOSBOX_H */

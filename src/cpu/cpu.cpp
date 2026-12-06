@@ -2103,10 +2103,16 @@ void CPU_ENTER(bool use32,Bitu bytes,Bitu level) {
 
 static void CPU_CycleIncrease(bool pressed) {
 	if (!pressed) return;
+#ifdef DINGUX
+	char osd_msg[48];
+#endif
 	if (CPU_CycleAutoAdjust) {
 		CPU_CyclePercUsed+=5;
 		if (CPU_CyclePercUsed>105) CPU_CyclePercUsed=105;
 		LOG_MSG("CPU speed: max %d percent.",CPU_CyclePercUsed);
+#ifdef DINGUX
+		snprintf(osd_msg, sizeof(osd_msg), "CPU speed: max %d percent.",CPU_CyclePercUsed);
+#endif
 		GFX_SetTitle(CPU_CyclePercUsed,-1,false);
 	} else {
 		Bit32s old_cycles=CPU_CycleMax;
@@ -2122,12 +2128,21 @@ static void CPU_CycleIncrease(bool pressed) {
 			LOG_MSG("CPU speed: fixed %d cycles. If you need more than 20000, try core=dynamic in DOSBox's options.",CPU_CycleMax);
 		else
 			LOG_MSG("CPU speed: fixed %d cycles.",CPU_CycleMax);
+#ifdef DINGUX
+		snprintf(osd_msg, sizeof(osd_msg), "CPU speed: fixed %d cycles.",CPU_CycleMax);
+#endif
 		GFX_SetTitle(CPU_CycleMax,-1,false);
 	}
+#ifdef DINGUX
+	OSD_SetStatus(osd_msg, true);
+#endif
 }
 
 static void CPU_CycleDecrease(bool pressed) {
 	if (!pressed) return;
+#ifdef DINGUX
+	char osd_msg[48];
+#endif
 	if (CPU_CycleAutoAdjust) {
 		CPU_CyclePercUsed-=5;
 		if (CPU_CyclePercUsed<=0) CPU_CyclePercUsed=1;
@@ -2135,6 +2150,9 @@ static void CPU_CycleDecrease(bool pressed) {
 			LOG_MSG("CPU speed: max %d percent. If the game runs too fast, try a fixed cycles amount in DOSBox's options.",CPU_CyclePercUsed);
 		else
 			LOG_MSG("CPU speed: max %d percent.",CPU_CyclePercUsed);
+#ifdef DINGUX
+		snprintf(osd_msg, sizeof(osd_msg), "CPU speed: max %d percent.",CPU_CyclePercUsed);
+#endif
 		GFX_SetTitle(CPU_CyclePercUsed,-1,false);
 	} else {
 		if (CPU_CycleDown < 100) {
@@ -2145,8 +2163,14 @@ static void CPU_CycleDecrease(bool pressed) {
 		CPU_CycleLeft=0;CPU_Cycles=0;
 		if (CPU_CycleMax <= 0) CPU_CycleMax=1;
 		LOG_MSG("CPU speed: fixed %d cycles.",CPU_CycleMax);
+#ifdef DINGUX
+		snprintf(osd_msg, sizeof(osd_msg), "CPU speed: fixed %d cycles.",CPU_CycleMax);
+#endif
 		GFX_SetTitle(CPU_CycleMax,-1,false);
 	}
+#ifdef DINGUX
+	OSD_SetStatus(osd_msg, true);
+#endif
 }
 
 void CPU_Enable_SkipAutoAdjust(void) {

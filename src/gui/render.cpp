@@ -156,6 +156,9 @@ bool RENDER_StartUpdate(void) {
 		return false;
 	if (GCC_UNLIKELY(!render.active))
 		return false;
+#ifdef DINGUX
+	OSD_Update();
+#endif
 	if (GCC_UNLIKELY(render.frameskip.count<render.frameskip.max)) {
 		render.frameskip.count++;
 		return false;
@@ -562,6 +565,11 @@ static void IncreaseFrameSkip(bool pressed) {
 	if (render.frameskip.max<10) render.frameskip.max++;
 	LOG_MSG("Frame Skip at %d",render.frameskip.max);
 	GFX_SetTitle(-1,render.frameskip.max,false);
+#ifdef DINGUX
+	char osd_msg[48];
+	snprintf(osd_msg, sizeof(osd_msg), "Frameskip=%d", render.frameskip.max);
+	OSD_SetStatus(osd_msg, true);
+#endif
 }
 
 static void DecreaseFrameSkip(bool pressed) {
@@ -570,6 +578,11 @@ static void DecreaseFrameSkip(bool pressed) {
 	if (render.frameskip.max>0) render.frameskip.max--;
 	LOG_MSG("Frame Skip at %d",render.frameskip.max);
 	GFX_SetTitle(-1,render.frameskip.max,false);
+#ifdef DINGUX
+	char osd_msg[48];
+	snprintf(osd_msg, sizeof(osd_msg), "Frameskip=%d", render.frameskip.max);
+	OSD_SetStatus(osd_msg, true);
+#endif
 }
 /* Disabled as I don't want to waste a keybind for that. Might be used in the future (Qbix)
 static void ChangeScaler(bool pressed) {
